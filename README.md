@@ -6,7 +6,7 @@
 A Tiny But Useful Windows Explorer Extension For Developers
   <br>
   <br>
-<a href="https://github.com/demispatti/Sonnenberg/tree/master/dist" target="_blank"><strong>Get Setup File</strong></a>
+<a href="#get-setup-file"><strong>Get Setup File</strong></a>
   <br>
   <br>
 <a href="https://github.com/demispatti/Sonnenberg/issues/new?template=bug.md" target="_blank">Report A Bug</a><br>
@@ -51,7 +51,8 @@ Works with any theme.
 
 ---
 ## Get Setup File
-If you're just interested in using or testing the resulting software, you can get an installer file from [here](https://github.com/demispatti/Sonnenberg/tree/master/dist). Choose your language and architecture, and install the package. You can enable and disable the context menu extension via the *Windows Start Menu*, and the application can easily be uninstalled again.
+- **Windows 11 native preview (x64 and ARM64):** Download the ZIP from [Sonnenberg Explorer 1.1.4.60](https://github.com/demispatti/Sonnenberg/releases/tag/1.1.4.60) and follow the [Windows 11 test checklist](docs/WINDOWS-11-MANUAL-TESTS.md). The MSIX packages use test certificates. Install only on an authorized test PC or disposable VM.
+- **Legacy SharpShell (x86 and x64):** Choose the language and architecture from the [legacy MSI installers](./dist). On Windows 11, this build appears under **Show more options**.
 
 ---
 ## Getting Started
@@ -111,7 +112,7 @@ The legacy .NET Framework projects still require Windows and Visual Studio Build
 ---
 ## Modernization
 
-The current SharpShell handler is a transitional integration that appears under **Show more options** on Windows 11. The modernization branch now contains a minimal native `IExplorerCommand` host that CI builds and smoke-tests on x64 and ARM64; it is not installable until its MSIX identity, assets, and signing are completed. See the [Windows 11 modernization strategy](docs/MODERNIZATION.md) and the [manual Windows 11 test checklist](docs/WINDOWS-11-MANUAL-TESTS.md).
+The native `IExplorerCommand` host targets the primary Windows 11 context menu and has test-signed MSIX packages for x64 and ARM64. CI builds and smoke-tests both architectures; use the [manual checklist](docs/WINDOWS-11-MANUAL-TESTS.md) to verify the integration in Explorer. The transitional SharpShell build remains available under **Show more options**.
 
 ---
 ## Debugging The Shell Server
@@ -148,7 +149,7 @@ In addition, the Server Manager Window needs to be closed.
 
 ---
 ## Deployment
-Build the installer project for the desired platform and deploy the MSI file.
+For the Windows 11 preview, see [Get Setup File](#get-setup-file). To deploy a legacy build from source, build the installer project for the desired platform and deploy the MSI file.
 
 ---
 ## Documentation
@@ -168,7 +169,7 @@ After installation, you'll find the Sonnenberg icon with a drop down inside the 
 
 
 #### Are there any known limitations?
-Yes. The current SharpShell integration is legacy-only on Windows 11. The modern x64/ARM64 host is buildable but not packaged or signed yet, and the WiX installer still requires project-specific GUID and manufacturer values before it can be considered release-ready.
+The native Windows 11 preview is test-signed, not production-signed. In the primary menu, use Windows' **Copy as path** for selected items; Sonnenberg's forward-slash variant remains available. Sonnenberg's own **Copy Path** is available on the folder background. The legacy WiX installer source still requires project-specific GUID and manufacturer values before it is release-ready.
 
 #### Are there any known issues?
 No.
