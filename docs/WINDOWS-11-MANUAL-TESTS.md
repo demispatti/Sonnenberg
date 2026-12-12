@@ -1,31 +1,28 @@
 # Windows 11 Explorer integration test
 
-Use a Windows 11 PC that is not the development machine. Run the checklist once on x64 and once on ARM64 when native packages exist. Use a disposable local account or a VM snapshot where possible. The current CI artifacts are unsigned DLLs for build review; they are not packages and must not be registered manually with `regsvr32`.
+Use an authorized Windows 11 test PC or a disposable VM. A Windows 11 ARM64 VM can cover the ARM64 run; note the VM and Windows build in your report. Run x64 separately on a Windows 11 x64 system and report which architectures you tested. CI smoke tests do not verify how the commands appear or behave in Explorer. Do not register loose CI DLLs with `regsvr32`.
 
 ## Before testing
 
-1. Record Windows edition, build number, CPU architecture, display scaling, and Explorer theme.
-2. Download the artifact from the corresponding successful GitHub Actions run.
-3. Verify the artifact name and SHA-256 checksum supplied with the test request.
-4. Confirm that the architecture in the artifact name matches the test PC. The x64 and ARM64 DLLs are not interchangeable.
-5. Confirm that no previous Sonnenberg version is installed. Restart Explorer or reboot after uninstalling an older build.
-6. Do not install an unsigned artifact unless the test owner has explicitly explained how the test certificate is trusted and how to remove it afterward.
+1. Record the Windows edition, build number, CPU architecture, display scaling, and Explorer theme.
+2. Download `Sonnenberg-Explorer-1.1.4.60-testsigned-x64-arm64.zip` from the [1.1.4.60 prerelease](https://github.com/demispatti/Sonnenberg/releases/tag/1.1.4.60). In PowerShell, run `Get-FileHash .\Sonnenberg-Explorer-1.1.4.60-testsigned-x64-arm64.zip -Algorithm SHA256` and compare the result with the SHA-256 shown for the ZIP under [release assets](https://github.com/demispatti/Sonnenberg/releases/expanded_assets/1.1.4.60). Stop if they differ.
+3. Uninstall any previous Sonnenberg build. Restart Explorer or reboot after removing an older build. If testing both the native and legacy builds, install and test them separately.
+4. Extract the complete ZIP. Before installing, note the thumbprint of the `.cer` matching the test PC's architecture, and check whether that exact certificate is already present in **Certificates (Local Computer) > Trusted People > Certificates** (`certlm.msc`). Record this so you can tell whether the test added it.
 
 ## Install and registration
 
-1. Install the x64 package on x64 Windows or the ARM64 package on ARM64 Windows.
-2. Confirm Windows shows the expected publisher, product name, version, and architecture.
-3. Restart Explorer if requested; a full reboot should not normally be required.
-4. Open Task Manager and verify Explorer remains responsive and does not repeatedly restart.
+1. From **Windows PowerShell** running as Administrator, change to the extracted folder and run `.\Install-Sonnenberg.ps1`. The script selects the native x64 or ARM64 MSIX, checks that its signer matches the bundled certificate, and adds that certificate to the machine's **Trusted People** store if needed. These packages are test-signed and intended only for testing.
+2. Confirm the installed package has the expected publisher, product name, version, and architecture.
+3. Restart Explorer if needed to see the new commands. Confirm Explorer stays responsive and does not repeatedly restart.
 
 ## Context-menu behavior
 
 Test a normal file, a text file, a folder, a directory background, a shortcut to a file, and a shortcut to a folder.
 
-1. Right-click each target and verify Sonnenberg appears in the primary Windows 11 menu for the modern package.
-2. For the transitional SharpShell build, verify it appears under **Show more options** and record that as expected behavior.
-3. Check that commands shown for each target are appropriate and that no duplicates appear.
-4. Copy both Windows-style and forward-slash paths; paste into Notepad and compare them with the selected item.
+1. For selected items in the primary Windows 11 menu, use Windows' **Copy as path** and Sonnenberg's **Copy path with forward slashes**. Paste each result into Notepad and compare it with the selection. Repeat with multiple selected items. Check that Sonnenberg does not show a duplicate Windows-style copy command there.
+2. Right-click the empty background of an open folder. Verify Sonnenberg's **Copy Path** copies the current folder path.
+3. Check that other commands appear only where applicable and that no duplicates appear.
+4. If testing the legacy SharpShell build, verify it appears under **Show more options**. Record that run separately; the native preview's path-command rules do not apply to it.
 5. Open PowerShell and Command Prompt; verify the working directory and that paths containing spaces, umlauts, apostrophes, and non-Latin characters work.
 6. Count lines in files containing CRLF, LF, empty lines, whitespace-only lines, UTF-8 text, and a large file. Compare the results with a trusted editor.
 7. Repeat with light/dark themes and 100%/150% display scaling; verify icons and text remain legible.
@@ -36,8 +33,8 @@ Test a normal file, a text file, a folder, a directory background, a shortcut to
 2. Test an inaccessible folder and a very long path; verify a clear error is shown and Explorer stays alive.
 3. Verify commands do not execute content from the selected filename and do not open a shell with unexpected elevation.
 4. Sign out and back in, then reboot. Confirm registration persists and Explorer starts normally.
-5. Uninstall Sonnenberg. Confirm all menu entries disappear and no service, startup entry, package, or test certificate remains.
+5. Uninstall Sonnenberg and confirm its menu entries and package are gone. If the installer added the test certificate and it is no longer needed, remove only the certificate with the recorded thumbprint from **Certificates (Local Computer) > Trusted People > Certificates**. Leave certificates that were already present in place.
 
 ## Report
 
-Attach screenshots of the primary and legacy menus and include Windows build, architecture, artifact run URL, SHA-256, pass/fail for every step, and any Event Viewer entries under **Windows Logs → Application** related to Explorer or Sonnenberg.
+Include the Windows build, CPU architecture, release link, ZIP SHA-256, pass/fail for each step, and screenshots of a selection and a folder background in the primary menu. Include legacy menu screenshots only if you tested that build. Note any related Event Viewer entries under **Windows Logs → Application**.
